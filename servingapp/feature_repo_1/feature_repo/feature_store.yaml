@@ -1,0 +1,20 @@
+# feature_store.yaml 수정
+project: feature_repo_1
+
+# Registry를 로컬 파일로 변경
+registry: data/registry.db  # ← S3 대신 로컬 파일
+
+provider: local
+
+online_store:
+  type: mysql
+  host: 127.0.0.1
+  port: 3306
+  database: feast_online_store
+  user: root
+  password: "mlflow123!"
+
+offline_store:
+  type: file
+
+entity_key_serialization_version: 3

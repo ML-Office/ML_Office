@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>ML Prediction Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>🔥 MLOps Prediction Service</h1>
+    <p>FastAPI + BentoML + MLflow + MySQL Demo</p>
+
+    <div class="card">
+      <h2>🔢 직접 Feature 입력</h2>
+      <textarea id="features" rows="2" placeholder="[0.1,0.2,0.3,...]"></textarea><br>
+      <button onclick="predict()">Predict</button>
+      <p id="predict_result"></p>
+    </div>
+
+    <div class="card">
+      <h2>👤 User Recommendation</h2>
+      <input id="user_id" type="number" placeholder="User ID (예: 1)" />
+      <button onclick="recommend()">Recommend</button>
+      <p id="recommend_result"></p>
+    </div>
+
+    <div class="card">
+      <h2>📊 현재 KSI</h2>
+      <p id="ksi_display">현재 KSI : {{ ksi_pct or 'N/A' }}</p>
+      <div>
+        <!-- Quick tester to mark a prediction as correct/incorrect -->
+        <button onclick="updateKsi(true)">Mark last prediction Correct</button>
+        <button onclick="updateKsi(false)">Mark last prediction Incorrect</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function predict() {
+      const featuresInput = document.getElementById("features").value;
+      try {
+        const features = JSON.parse(featuresInput);
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ features })
+        });
+        const data = await response.json();
+        document.getElementById("predict_result").textContent =
+          "Prediction: " + JSON.stringify(data.prediction);
+      } catch (err) {
+        document.getElementById("predict_result").textContent = "⚠️ " + err;
+      }
+    }
+
+    async function recommend() {
+      const userId = document.getElementById("user_id").value;
+      try {
+        const response = await fetch(`/users/${userId}/recommendation`);
+        const data = await response.json();
+        document.getElementById("recommend_result").textContent =
+          "Recommendation: " + JSON.stringify(data);
+      } catch (err) {
+        document.getElementById("recommend_result").textContent = "⚠️ " + err;
+      }
+    }
+
+    async function updateKsi(correct) {
+      try {
+        const response = await fetch('/ksi/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ correct })
+        });
+        const data = await response.json();
+        if (data.ksi_pct !== undefined) {
+          document.getElementById('ksi_display').textContent = '현재 KSI : ' + (data.ksi_pct !== null ? data.ksi_pct.toFixed(2) + '%' : 'N/A');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>
+
